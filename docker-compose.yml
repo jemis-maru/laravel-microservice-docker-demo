@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile
+    container_name: user-service
+    ports:
+      - "8000:8000"
+    networks:
+      - microservices-network
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+    volumes:
+      - ./user-service:/app
+
+  order-service:
+    build:
+      context: ./order-service
+      dockerfile: Dockerfile
+    container_name: order-service
+    ports:
+      - "8001:8000"
+    networks:
+      - microservices-network
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - USER_SERVICE_URL=http://user-service:8000
+    volumes:
+      - ./order-service:/app
+    depends_on:
+      - user-service
+
+networks:
+  microservices-network:
+    driver: bridge
